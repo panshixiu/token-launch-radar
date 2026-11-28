@@ -1,4 +1,4 @@
-// The token radar's model, radar-2: one snapshot of the protocol universe in, one ranked board out.
+// The token radar's model, radar-3: one snapshot of the protocol universe in, one ranked board out.
 //
 // The board covers every slug in the snapshot's watchlist (the floor, never a ceiling) and adds the
 // early radar: every other pre-token protocol that passes the watchlist's own exclusion rule (no
@@ -10,18 +10,21 @@
 // Implied value follows only from the snapshot's own figures:
 //
 //   base       = tvl_usd x BASE_MULTIPLE
-//   growth     = clamp(change_7d, -60, 120) per cent
+//   growth     = clamp(change_7d, -50, 100) per cent
 //   growthMult = 1 + (growth / 100) x GROWTH_WEIGHT
-//   maturity   = 0.6 + min(age_days, 1095) / 1095 x 0.4, then easing to 0.85 by 2190 days
-//   breadth    = 1 + min(chains - 1, 4) x 0.02
+//   maturity   = 0.6 + min(age_days, 1095) / 1095 x 0.4, then easing to 0.8 by 2190 days
+//   breadth    = 1 + min(chains - 1, 4) x 0.015
 //   implied    = max(1, round(base x growthMult x maturity x breadth))
 //
-// Maturity rises while a protocol proves itself with no token, then eases back: a protocol that has
-// run three years with no token is less likely to launch soon than one at one to three years, so the
-// curve peaks at three years and settles at 0.85. Breadth pays for reach: a protocol live on more
-// chains can farm more users. The constants are the house model's, stated in the dashboard and
-// changeable in the model sandbox. No protocol name is ever special-cased: the same function scores
-// every row.
+// radar-3 damps the week's noise: a single seven-day TVL move is often one whale deposit or a price
+// swing, not durable value, so the growth weight is 0.35 (was 0.5) and the clamp is [-50, +100]
+// (was [-60, +120]): the hottest week now adds at most 35% to implied value, the coldest takes at
+// most 17.5% away. Maturity rises while a protocol proves itself with no token, then eases back: a
+// protocol that has run three years with no token is less likely to launch soon than one at one to
+// three years, so the curve peaks at three years and settles at 0.8 by six years. Breadth pays for
+// reach, but each extra chain adds less than it did: a protocol live on more chains can farm more
+// users, at 0.015 a chain up to four extra. The constants are stated in the dashboard and changeable
+// in the model sandbox. No protocol name is ever special-cased: the same function scores every row.
 
 /** The snapshot's protocol entry: exactly the ten fields the sealed input carries. */
 export interface SnapshotProtocol {
@@ -64,21 +67,21 @@ export interface ModelConstants {
 
 export const MODEL: ModelConstants = {
   base_multiple: 0.25,
-  growth_weight: 0.5,
-  growth_floor: -60,
-  growth_cap: 120,
+  growth_weight: 0.35,
+  growth_floor: -50,
+  growth_cap: 100,
   maturity_floor: 0.6,
   maturity_range: 0.4,
   maturity_peak_days: 1095,
-  maturity_tail: 0.85,
+  maturity_tail: 0.8,
   maturity_tail_days: 2190,
-  breadth_step: 0.02,
+  breadth_step: 0.015,
   breadth_max_extra_chains: 4,
   unknown_age_days: 365,
 };
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-2';
+export const MODEL_VERSION = 'radar-3';
 
 /** How many live-token protocols the Live token view carries, by market cap. */
 export const LIVE_ROWS = 24;

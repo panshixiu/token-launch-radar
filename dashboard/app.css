@@ -1,4 +1,4 @@
-/* Token Radar, radar-2: a dark board. The palette, two radii and two families are the whole
+/* Token Radar, radar-3: a dark board. The palette, two radii and two families are the whole
    style; everything else is spacing, a hairline and a type step. No network: system fonts only. */
 :root {
   --canvas: #0b120f;

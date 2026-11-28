@@ -45,12 +45,14 @@
     return 1 - t * (1 - model.maturity_tail);
   }
   function breakdown(row, model) {
-    var growth = Math.min(model.growth_cap, Math.max(model.growth_floor, row.change_7d === null || row.change_7d === undefined ? 0 : row.change_7d));
+    var rawGrowth = row.change_7d === null || row.change_7d === undefined ? 0 : row.change_7d;
+    var growth = Math.min(model.growth_cap, Math.max(model.growth_floor, Number.isFinite(rawGrowth) ? rawGrowth : 0));
     var growthMult = 1 + (growth / 100) * model.growth_weight;
     var age = row.age_days === null || row.age_days === undefined ? model.unknown_age_days : row.age_days;
     var maturity = maturityOf(age, model);
     var breadth = 1 + Math.min(Math.max((row.chains || []).length - 1, 0), model.breadth_max_extra_chains) * model.breadth_step;
-    var base = Math.round(row.tvl_usd * model.base_multiple);
+    var tvl = Number.isFinite(row.tvl_usd) ? row.tvl_usd : 0;
+    var base = Math.round(tvl * model.base_multiple);
     return {
       base: base, growthPct: growth, growthMult: growthMult, maturity: maturity,
       breadth: breadth, age: age, implied: Math.max(1, Math.round(base * growthMult * maturity * breadth))

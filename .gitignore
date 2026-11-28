@@ -1,2 +1,7 @@
+# Build outputs: main.ts regenerates these on every run, so they never belong in git.
 out/
 out2/
+
+# Local run logs and OS files: never part of the entry.
+*.log
+.DS_Store
